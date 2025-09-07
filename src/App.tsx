@@ -1,48 +1,28 @@
-import React, { useState } from "react";
-import logo from "./logo.svg";
+import { useEffect, useState } from "react";
 import "./App.css";
 import Timer from "./components/timer/Timer";
-import { WindowActivity } from "./types/WindowActivity";
 import TrackedList from "./components/tracked-list/TrackedList";
+import { ActiveWindow } from "./types/ActiveWindow";
 
 function App() {
-  const [windowActivities] = useState<WindowActivity[]>([
-    {
-      id: "1",
-      name: "VS Code",
-      timeSpent: 3420,
-      isActive: true,
-      lastActive: "Active now",
-    },
-    {
-      id: "2",
-      name: "Chrome",
-      timeSpent: 1800,
-      isActive: false,
-      lastActive: "2 min ago",
-    },
-    {
-      id: "3",
-      name: "Figma",
-      timeSpent: 2100,
-      isActive: false,
-      lastActive: "5 min ago",
-    },
-    {
-      id: "4",
-      name: "Slack",
-      timeSpent: 900,
-      isActive: false,
-      lastActive: "12 min ago",
-    },
-    {
-      id: "5",
-      name: "Terminal",
-      timeSpent: 1200,
-      isActive: false,
-      lastActive: "8 min ago",
-    },
-  ]);
+  const [windowActivities, setWindowActivities] = useState<ActiveWindow[]>([]);
+
+  useEffect(() => {
+    const handler = (msg: ActiveWindow) => {
+      setWindowActivities((prev) => {
+        const exists = prev.find((w) => w.id === msg.id);
+        return exists
+          ? [msg, ...prev.filter((w) => w.id !== msg.id)]
+          : [msg, ...prev];
+      });
+    };
+
+    window.electronAPI.onMessage(handler);
+
+    return () => {
+      window.electronAPI.removeMessageListener(handler);
+    };
+  }, []);
 
   return (
     <div className="container">

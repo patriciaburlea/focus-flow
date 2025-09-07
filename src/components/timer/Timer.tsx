@@ -7,20 +7,6 @@ export default function Timer() {
   const [isRunning, setIsRunning] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [activeApp, setActiveApp] = useState<ActiveWindow | null>(null);
-
-  useEffect(() => {
-    if (!isRunning) return; // Only run when timer is running
-
-    const interval = setInterval(async () => {
-      const activeApp = await window.electronAPI.getActiveApp();
-      // window.electronAPI.logWindowActivity(activeApp);
-      setActiveApp(activeApp);
-    }, 5000);
-
-    return () => clearInterval(interval); // Cleanup when timer stops
-  }, [isRunning]);
-
   useEffect(() => {
     if (isRunning) {
       intervalRef.current = setInterval(() => {
@@ -55,10 +41,15 @@ export default function Timer() {
   };
 
   const toggleTimer = () => {
-    setIsRunning(!isRunning);
+    const currentRunning = !isRunning;
+    currentRunning
+      ? window.electronAPI.startTracking()
+      : window.electronAPI.stopTracking();
+    setIsRunning(currentRunning);
   };
 
   const resetTimer = () => {
+    window.electronAPI.stopTracking();
     setIsRunning(false);
     setTime(0);
   };
@@ -66,9 +57,6 @@ export default function Timer() {
   return (
     <div className={styles.timerContainer}>
       <div className={styles.timerContent}>
-        Active app: {activeApp?.owner?.name || "Unknown"}
-        <br />
-        Url: {activeApp?.url || "Unknown"}
         <div className={styles.timerDisplay}>
           <h1 className={styles.timerTitle}>Timer</h1>
           <div className={styles.timerTime}>{formatTime(time)}</div>

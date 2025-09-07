@@ -1,11 +1,12 @@
-export {}; // ensures this file is treated as a module
+export {};
 
 declare global {
   interface Window {
     electronAPI: {
-      getActiveApp: () => Promise<any>;
-      // logWindowActivity: (data: any) => void;
-      // add more exposed functions here if needed
+      startTracking: () => void;
+      stopTracking: () => void;
+      onMessage: (callback: (data: any) => void) => void;
+      removeMessageListener: (callback: (data: any) => void) => void;
     };
   }
 }
